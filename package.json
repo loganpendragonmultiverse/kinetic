@@ -1,0 +1,17 @@
+{
+  "name": "kinetic-motion-studio",
+  "private": true,
+  "version": "2.1.0",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/*.test.cjs",
+    "browser": "node tests/browser.cjs",
+    "format": "prettier --write .",
+    "check": "prettier --check .",
+    "build": "python3 scripts/package.py"
+  },
+  "devDependencies": {
+    "playwright": "1.64.1",
+    "prettier": "3.10.3"
+  }
+}

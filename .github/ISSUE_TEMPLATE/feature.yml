@@ -1,0 +1,21 @@
+name: Propose a studio improvement
+description: Propose a studio improvement with a reproducible example.
+body:
+  - type: textarea
+    id: field0
+    attributes:
+      label: "What clip are you trying to make?"
+    validations:
+      required: true
+  - type: textarea
+    id: field1
+    attributes:
+      label: "What would change for the viewer?"
+    validations:
+      required: true
+  - type: textarea
+    id: field2
+    attributes:
+      label: "How could we test it?"
+    validations:
+      required: true

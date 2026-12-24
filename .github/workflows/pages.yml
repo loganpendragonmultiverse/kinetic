@@ -1,0 +1,67 @@
+name: Publish studio
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+concurrency:
+  group: kinetic-pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      ARTIFACT: studio-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check current revision and write marker
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          echo "$GITHUB_SHA $GITHUB_RUN_ID $GITHUB_RUN_ATTEMPT" > site/revision.txt
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
+        id: upload
+        with:
+          path: site
+          name: ${{ env.ARTIFACT }}
+      - name: Verify current upload and branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED: ${{ steps.upload.outputs.artifact_id }}
+        run: |
+          for i in {1..10}; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" | jq -e --arg name "$ARTIFACT" --arg id "$EXPECTED" '.artifacts[] | select(.name == $name and .expired == false and (.id | tostring) == $id and (.expires_at | fromdateiso8601) > now)' >/dev/null; then
+              test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
+        id: deploy
+        with:
+          artifact_name: ${{ env.ARTIFACT }}
+      - name: Compare published studio and marker
+        env:
+          URL: ${{ steps.deploy.outputs.page_url }}
+        run: |
+          for i in {1..18}; do
+            if curl --max-time 12 -fsSL "${URL%/}/?rev=$ARTIFACT-$i" | cmp - site/index.html && curl --max-time 12 -fsSL "${URL%/}/revision.txt?rev=$ARTIFACT-$i" | cmp - site/revision.txt; then exit 0; fi
+            sleep 5
+          done
+          exit 1
+      - if: failure()
+        run: echo "::error::Pages deployment failed. See $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
