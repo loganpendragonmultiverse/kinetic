@@ -31,6 +31,7 @@ jobs:
         run: |
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
           echo "$GITHUB_SHA $GITHUB_RUN_ID $GITHUB_RUN_ATTEMPT" > site/revision.txt
+          echo "$GITHUB_SHA:$GITHUB_RUN_ID:$GITHUB_RUN_ATTEMPT" > site/forge-build.txt
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
         id: upload
@@ -59,7 +60,7 @@ jobs:
           URL: ${{ steps.deploy.outputs.page_url }}
         run: |
           for i in {1..18}; do
-            if curl --max-time 12 -fsSL "${URL%/}/?rev=$ARTIFACT-$i" | cmp - site/index.html && curl --max-time 12 -fsSL "${URL%/}/revision.txt?rev=$ARTIFACT-$i" | cmp - site/revision.txt; then exit 0; fi
+            if curl --max-time 12 -fsSL "${URL%/}/?rev=$ARTIFACT-$i" | cmp - site/index.html && curl --max-time 12 -fsSL "${URL%/}/revision.txt?rev=$ARTIFACT-$i" | cmp - site/revision.txt && curl --max-time 12 -fsSL "${URL%/}/forge-build.txt?rev=$ARTIFACT-$i" | cmp - site/forge-build.txt; then exit 0; fi
             sleep 5
           done
           exit 1
