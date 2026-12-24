@@ -2,28 +2,31 @@ const { chromium } = require("playwright");
 const fs = require("node:fs");
 const assert = require("node:assert/strict");
 const http = require("node:http");
+
+const assets = new Map();
+for (const file of fs.readdirSync("site")) {
+  const mime = {
+    js: "text/javascript",
+    css: "text/css",
+    html: "text/html",
+    svg: "image/svg+xml",
+  }[file.split(".").pop()];
+  if (mime)
+    assets.set("/kinetic/" + file, {
+      mime,
+      bytes: fs.readFileSync("site/" + file),
+    });
+}
+assets.set("/kinetic/", assets.get("/kinetic/index.html"));
 const server = http.createServer((req, res) => {
-  const file =
-    req.url === "/kinetic/" ? "index.html" : req.url.split("/kinetic/")[1];
-  if (
-    !file ||
-    !/^[\w.-]+\.(js|css|html|svg)$/.test(file) ||
-    !fs.existsSync("site/" + file)
-  ) {
+  const asset = assets.get(req.url);
+  if (!asset) {
     res.writeHead(404);
     res.end();
     return;
   }
-  res.setHeader(
-    "Content-Type",
-    {
-      js: "text/javascript",
-      html: "text/html",
-      css: "text/css",
-      svg: "image/svg+xml",
-    }[file.split(".").pop()],
-  );
-  res.end(fs.readFileSync("site/" + file));
+  res.setHeader("Content-Type", asset.mime);
+  res.end(asset.bytes);
 });
 async function run() {
   const browser = await chromium.launch({ args: ["--disable-dev-shm-usage"] });

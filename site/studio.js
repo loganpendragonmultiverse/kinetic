@@ -313,9 +313,9 @@
     if (opt && opt[3])
       recipe.count = opt[4] + Math.floor(random() * (opt[5] - opt[4] + 1));
     if (nextFamily === "ring" || nextFamily === "bounce")
-      recipe.count = 1 + (seed % 6);
-    if (nextFamily === "split") recipe.count = 1 + (seed % 4);
-    if (nextFamily === "gate") recipe.count = 2 + (seed % 5);
+      recipe.count = 1 + Math.floor(random() * 6);
+    if (nextFamily === "split") recipe.count = 1 + Math.floor(random() * 4);
+    if (nextFamily === "gate") recipe.count = 2 + Math.floor(random() * 5);
     set(recipe);
     if ($("autoRender").checked) $("generate").click();
   }
