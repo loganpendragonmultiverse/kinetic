@@ -1,0 +1,21 @@
+name: Report a playback or export problem
+description: Report a playback or export problem with a reproducible example.
+body:
+  - type: textarea
+    id: field0
+    attributes:
+      label: "Browser and operating system"
+    validations:
+      required: true
+  - type: textarea
+    id: field1
+    attributes:
+      label: "Generator, seed and settings"
+    validations:
+      required: true
+  - type: textarea
+    id: field2
+    attributes:
+      label: "Steps, expected result and actual result"
+    validations:
+      required: true

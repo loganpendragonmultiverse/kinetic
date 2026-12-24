@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#101314" />
+    <meta
+      name="description"
+      content="Create a physics challenge, replay a seeded simulation and export video in your browser with Kinetic."
+    />
+    <title>Kinetic — Motion studio</title>
+    <link
+      rel="canonical"
+      href="https://loganpendragonmultiverse.github.io/kinetic/"
+    />
+    <link rel="icon" href="icon.svg" />
+    <link rel="stylesheet" href="studio.css" />
+  </head>
+  <body class="editor">
+    <a class="skip" href="#studio">Skip to studio</a>
+    <header>
+      <a class="brand" href="./"
+        ><svg
+          width="34"
+          height="34"
+          viewBox="0 0 36 36"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.6"
+        >
+          <g transform="rotate(-38 18 18)">
+            <ellipse cx="18" cy="18" rx="18" ry="9" />
+            <ellipse cx="18" cy="18" rx="12" ry="15" />
+            <circle cx="18" cy="18" r="3" fill="currentColor" />
+          </g></svg
+        >KINETIC</a
+      >
+      <nav>
+        <a href="./">Studio</a
+        ><a href="https://github.com/loganpendragonmultiverse/kinetic#readme"
+          >Guide</a
+        ><a href="https://github.com/loganpendragonmultiverse/kinetic/releases"
+          >Releases</a
+        >
+      </nav>
+    </header>
+    <main>
+      <h1 class="visually-hidden">Kinetic motion studio</h1>
+      <section id="studio" class="workshop" aria-label="Motion studio">
+        <aside class="library">
+          <div class="panel-heading">
+            <h2>Generators <small id="total">16</small></h2>
+          </div>
+          <div class="modes">
+            <button data-group="challenges">Challenges</button
+            ><button data-group="lab">Experiments</button>
+          </div>
+          <select hidden id="familyFilter">
+            <option value="challenges">Challenges</option>
+            <option value="lab">Experiments</option>
+            <option value="archive">Classic</option></select
+          ><button id="discover">More challenges →</button>
+          <div id="families" aria-label="Motion generators"></div>
+          <div class="pager">
+            <button id="prev" aria-label="Previous generators">‹</button
+            ><span id="page"></span
+            ><button id="next" aria-label="Next generators">›</button>
+          </div>
+          <button class="classic" data-group="archive">
+            Classic backgrounds
+          </button>
+        </aside>
+        <section class="stage">
+          <div class="stagebar">
+            <div>
+              <p id="category" class="eyebrow">VIDEO CHALLENGE</p>
+              <h2 id="title">Star Drop</h2>
+            </div>
+            <span id="status">READY</span>
+          </div>
+          <p id="description" class="stage-description"></p>
+          <div class="preview-format">
+            <label for="previewFrame">Frame</label
+            ><select id="previewFrame">
+              <option value="1">Square · 1:1</option>
+              <option value="4:5">Portrait · 4:5</option>
+              <option value="9:16">Vertical · 9:16</option>
+              <option value="16:9">Wide · 16:9</option></select
+            ><label for="duration">Length</label
+            ><select id="duration">
+              <option value="end" selected>Until it ends</option>
+              <option value="4">4 seconds</option>
+              <option value="8">8 seconds</option>
+              <option value="12">12 seconds</option>
+              <option value="15">15 seconds</option>
+              <option value="30">30 seconds</option>
+              <option value="45">45 seconds</option>
+              <option value="60">60 seconds</option>
+              <option value="90">90 seconds</option>
+              <option value="120">120 seconds</option>
+            </select>
+          </div>
+          <div class="viewport">
+            <canvas
+              id="canvas"
+              width="720"
+              height="720"
+              tabindex="0"
+              aria-label="Animated motion preview. Space to play or pause. R to restart."
+            ></canvas
+            ><span hidden class="canvas-label" id="frameLabel"
+              >1:1 / SQUARE</span
+            >
+          </div>
+          <div class="transport">
+            <button id="play" aria-pressed="true">Pause</button
+            ><button id="restart" title="Restart motion (R)">Restart</button
+            ><button id="random">New variation</button
+            ><button id="surprise">Surprise me</button>
+          </div>
+          <div class="stagefoot">
+            <span id="time"></span><span id="seedBadge">SEED / 4821</span
+            ><span>Space · play / pause &nbsp; R · restart</span>
+          </div>
+          <div class="cta">
+            <button id="generate" class="primary">Generate video</button
+            ><a href="#exportHeading">Export settings ↓</a>
+          </div>
+        </section>
+        <aside class="controls">
+          <div class="panel-heading"><h2>Motion settings</h2></div>
+          <label for="seed">Seed</label>
+          <div class="seedrow">
+            <input
+              id="seed"
+              inputmode="numeric"
+              type="number"
+              min="0"
+              max="4294967295"
+              step="1"
+              value="4821"
+            /><button
+              id="seedRoll"
+              aria-label="Randomize seed only"
+              title="Randomize seed only"
+            >
+              ↻
+            </button>
+          </div>
+          <div class="slider">
+            <label for="count">Objects</label
+            ><output id="countValue" for="count"></output
+            ><input id="count" type="range" min="1" max="80" value="9" />
+          </div>
+          <div class="slider">
+            <label for="gravity">Gravity</label
+            ><output id="gravityValue" for="gravity"></output
+            ><input id="gravity" type="range" min="0" max="100" value="40" />
+          </div>
+          <div class="slider">
+            <label for="energy">Energy</label
+            ><output id="energyValue" for="energy"></output
+            ><input id="energy" type="range" min="20" max="150" value="90" />
+          </div>
+          <div class="slider">
+            <label for="complexity">Complexity</label
+            ><output id="complexityValue" for="complexity"></output
+            ><input id="complexity" type="range" min="5" max="100" value="40" />
+          </div>
+          <div class="palette-control">
+            <label for="palette">Colors</label
+            ><select id="palette"></select>
+          </div>
+          <div class="variant-control" id="variantControl" hidden>
+            <label for="variant" id="variantLabel">Motion style</label
+            ><select id="variant"></select>
+          </div>
+          <div class="sound">
+            <label for="effect">Composition</label
+            ><select id="effect">
+              <option value="normal">Original</option>
+              <option value="mirror">Mirror symmetry</option>
+              <option value="echo">Orbit echo</option>
+            </select>
+          </div>
+          <div class="sound">
+            <label for="sound">Sound</label
+            ><select id="sound">
+              <option value="0">Silent</option>
+              <option value="1">Chimes</option>
+              <option value="2">Pulse</option>
+            </select>
+          </div>
+          <div class="display-controls">
+            <label class="check"
+              ><input id="trails" type="checkbox" checked /> Motion
+              trails</label
+            >
+            <label class="check" id="statsControl"
+              ><input id="stats" type="checkbox" checked /> On-video
+              stats</label
+            >
+          </div>
+          <p class="hint" id="parameterHint">Restart replays the same seed.</p>
+          <div class="caption-control">
+            <label for="caption">Caption <span>Optional</span></label
+            ><input
+              id="caption"
+              type="text"
+              maxlength="70"
+              placeholder="Add text to your clip"
+            />
+          </div>
+          <div class="recipe-tools">
+            <button id="save">Save recipe</button
+            ><label class="filebutton" for="load"
+              >Load recipe<input
+                type="file"
+                id="load"
+                accept=".json,application/json"
+            /></label>
+          </div>
+          <p class="hint">
+            Recipes contain settings only. Keep downloaded recipes with your
+            clips.
+          </p>
+        </aside>
+      </section>
+      <section class="export-section" aria-labelledby="exportHeading">
+        <div class="export-copy">
+          <p class="eyebrow">VIDEO</p>
+          <h2 tabindex="-1" id="exportHeading">Export a clip</h2>
+          <p>Create an MP4, download it and attach it to your post on X.</p>
+          <p class="hint">
+            Render from the beginning, even if the preview is halfway through.
+            Play and Generate use the same seed and timing.
+          </p>
+        </div>
+        <div class="export-panel">
+          <div class="export-grid">
+            <div>
+              <label for="format">Frame</label
+              ><select id="format">
+                <option value="9:16">Vertical · 9:16</option>
+                <option value="1" selected>Square · 1:1</option>
+                <option value="4:5">Portrait · 4:5</option>
+                <option value="16:9">Wide · 16:9</option>
+              </select>
+            </div>
+            <div>
+              <label for="quality">Size</label
+              ><select id="quality">
+                <option value="720">High · 720p</option>
+                <option value="540">Standard · 540p</option>
+                <option value="360">Light · 360p</option>
+              </select>
+            </div>
+            <div>
+              <label for="encoder">Video format</label
+              ><select id="encoder">
+                <option value="mp4">MP4 · For X</option>
+                <option value="auto">Automatic · MP4 / WebM</option>
+                <option value="avi">Compatibility · Motion JPEG AVI</option>
+              </select>
+            </div>
+          </div>
+          <p class="hint" id="capability"></p>
+          <label class="check"
+            ><input id="autoRender" type="checkbox" /> Automatically render New
+            variation and Surprise me</label
+          >
+          <div class="export-actions">
+            <button id="record" class="primary">Create MP4</button
+            ><button id="cancel" disabled>Cancel</button>
+          </div>
+          <progress
+            id="progress"
+            max="100"
+            value="0"
+            aria-label="Video export progress"
+          ></progress>
+          <p id="exportStatus" role="status" aria-live="polite">
+            Ready to export.
+          </p>
+          <p class="hint">
+            Your latest three clips stay here until you leave. Download the ones
+            you want to keep.
+          </p>
+          <div id="results" aria-label="Created videos"></div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="brand">◎ KINETIC · 2.1.0</div>
+      <p>Logan Pendragon Multiverse</p>
+      <nav aria-label="Footer">
+        <a href="https://github.com/loganpendragonmultiverse/kinetic"
+          >Source code</a
+        ><a href="https://github.com/loganpendragonmultiverse/kinetic/issues"
+          >Report an issue</a
+        ><a
+          href="https://github.com/loganpendragonmultiverse/kinetic/blob/main/LICENSE"
+          >MIT license</a
+        >
+      </nav>
+    </footer>
+    <noscript
+      ><p class="noscript">
+        Kinetic needs JavaScript to generate and export motion on your device.
+      </p></noscript
+    >
+    <script src="engine.js"></script>
+    <script src="avi.js"></script>
+    <script src="generators.js"></script>
+    <script src="mp4-muxer-v5.2.2.js" defer></script>
+    <script src="mp4.js" defer></script>
+    <script src="motion.js" defer></script>
+    <script src="studio.js" defer></script>
+  </body>
+</html>

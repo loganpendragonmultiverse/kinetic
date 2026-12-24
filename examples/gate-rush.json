@@ -1,0 +1,17 @@
+{
+  "family": "gate",
+  "version": 1,
+  "seed": 4821,
+  "count": 4,
+  "gravity": 40,
+  "complexity": 40,
+  "energy": 90,
+  "duration": "15",
+  "sound": "0",
+  "format": "9:16",
+  "quality": "360",
+  "caption": "Pick a racer",
+  "stats": true,
+  "trails": true,
+  "palette": "Rainbow"
+}

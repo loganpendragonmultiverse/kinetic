@@ -1,0 +1,30 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: tuesday
+      time: "09:20"
+      timezone: America/New_York
+    groups:
+      playwright:
+        patterns: ["playwright", "playwright-core"]
+        update-types: [minor, patch]
+      formatting:
+        patterns: ["prettier"]
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: thursday
+      time: "10:35"
+      timezone: America/New_York
+    groups:
+      codeql:
+        patterns: ["github/codeql-action*"]
+        update-types: [minor, patch]
+      actions:
+        patterns: ["actions/*"]
+        update-types: [minor, patch]
