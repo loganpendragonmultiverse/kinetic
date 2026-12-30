@@ -226,6 +226,57 @@
           </p>
         </aside>
       </section>
+      <section id="tracks" class="export-section" hidden>
+        <h2>Gate Rush · Track editor</h2>
+        <p>
+          Drag a ring to turn its opening. The six gates are checkpoints, from
+          the center out. The bright tip marks the selected gate. Edits apply to
+          the preview, saved recipes and video.
+        </p>
+        <div class="trackLayout">
+          <canvas
+            id="trackBoard"
+            width="500"
+            height="500"
+            aria-label="Starting positions of the six rotating gates"
+          ></canvas>
+          <div>
+            <label
+              >Gate
+              <select id="ringNumber"></select
+            ></label>
+            <label
+              >Angle
+              <input
+                id="ringAngle"
+                type="range"
+                min="-180"
+                max="180"
+                step="1" /><output id="degrees"></output
+            ></label>
+            <label
+              ><input id="snapGate" type="checkbox" checked /> Snap drags to
+              15°</label
+            >
+            <button id="clearGates">Restore seeded track</button>
+            <h3>Compare starts</h3>
+            <label
+              >Seeds
+              <select id="runs">
+                <option>10</option>
+                <option>25</option>
+                <option>100</option>
+              </select></label
+            >
+            <button id="trials">Run fairness check</button>
+            <p id="odds" role="status"></p>
+            <label
+              >Replay a run
+              <select id="trialResult"></select></label
+            ><button id="useSeed">Load race</button>
+          </div>
+        </div>
+      </section>
       <section class="export-section" aria-labelledby="exportHeading">
         <div class="export-copy">
           <p class="eyebrow">VIDEO</p>
@@ -269,6 +320,16 @@
             ><input id="autoRender" type="checkbox" /> Automatically render New
             variation and Surprise me</label
           >
+          <div id="batchTools">
+            <label
+              ><input id="vertical" type="checkbox" /> Frame queued clips
+              vertically (9:16)</label
+            >
+            <button id="enqueue">Queue current recipe</button
+            ><button id="batch">Export queue</button>
+            <p id="queueStatus" role="status"></p>
+            <ol id="jobs"></ol>
+          </div>
           <div class="export-actions">
             <button id="record" class="primary">Create MP4</button
             ><button id="cancel" disabled>Cancel</button>

@@ -1,5 +1,7 @@
 # Checking the studio
 
+For the track editor, compare direct simulation with the fairness report. Try dragging a gate and exporting two distinct seeds in a vertical queue. Reload each result recipe and confirm the six opening angles and seed are preserved.
+
 Run these commands from the project root on Linux with Node 24 and Python 3.11 or newer.
 
 ```sh
