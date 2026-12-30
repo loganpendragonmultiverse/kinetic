@@ -84,8 +84,7 @@
     }
     angle(j) {
       return (
-        this.phase +
-        j * 1.12 +
+        (this.s.track?.[j] ?? this.phase + j * 1.12) +
         (this.end || this.t) * (1.35 + 0.24 * j) * (j % 2 ? -1 : 1)
       );
     }
@@ -755,7 +754,43 @@
     const v = { race: "sprint", merge: "refill", bounce: "grow" }[r.family];
     if (v) r.variant = v;
     if (challenges.includes(r.family)) r.effect = "normal";
+    if (
+      r.family === "gate" &&
+      Array.isArray(s.track) &&
+      s.track.length === 6 &&
+      Array.from(s.track).every(
+        (n) => Number.isFinite(n) && Math.abs(n) <= Math.PI,
+      )
+    )
+      r.track = s.track.slice();
     return r;
+  };
+  K.startGap = (s) => gap({ s, t: 0 }, 0);
+  K.gateTrial = (input) => {
+    const s = K.normalize({ ...input, family: "gate" });
+    const a = makeRound(s, () => {});
+    let steps = 0;
+    while (!a.win && steps < 8500) {
+      tick(a, s);
+      steps++;
+    }
+    const result = /^Racer (\d+) escapes$/.exec(a.win);
+    return { steps, winner: result ? Number(result[1]) - 1 : null };
+  };
+  K.replayId = (input) => {
+    const recipe = JSON.stringify([
+      K.normalize(input),
+      input.duration,
+      input.format,
+      input.quality,
+      input.sound,
+    ]);
+    let hash = 2166136261;
+    for (let i = 0; i < recipe.length; i++)
+      hash = Math.imul(hash ^ recipe.charCodeAt(i), 16777619);
+    return (
+      "k21-" + input.family + "-" + input.seed + "-" + (hash >>> 0).toString(36)
+    );
   };
   function makeRound(s, hit) {
     if (extra[s.family]) return newGame(s, hit);
@@ -1563,6 +1598,7 @@
         s.energy,
         s.complexity,
         s.variant,
+        s.track,
       ]);
       let steps = cache.get(key);
       if (!steps) {

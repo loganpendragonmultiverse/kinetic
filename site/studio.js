@@ -121,8 +121,150 @@
     exportReason = "",
     debounce;
   const urls = new Set();
+  let track,
+    selectedGate = 0,
+    dragRing = false,
+    trialToken = 0,
+    trialRecipes = [];
+  const board = $("trackBoard"),
+    pen = board.getContext("2d");
+  const turn = 2 * Math.PI;
+  for (let i = 0; i < 6; i++)
+    $("ringNumber").add(new Option("Gate " + (i + 1), i));
+  function angles() {
+    const phase = K.rng(settings().seed)() * turn;
+    return (
+      track ||
+      Array.from({ length: 6 }, (_, i) =>
+        Math.atan2(Math.sin(phase + i * 1.12), Math.cos(phase + i * 1.12)),
+      )
+    );
+  }
+  function redraw() {
+    $("tracks").hidden = family !== "gate";
+    if (family !== "gate") return;
+    pen.clearRect(0, 0, 500, 500);
+    const values = angles();
+    const degree = Math.round((values[selectedGate] * 180) / Math.PI);
+    $("degrees").value = degree + "°";
+    $("ringAngle").value = degree;
+    const gap = K.startGap(settings());
+    values.forEach((a, i) => {
+      const radius = 83 + 29 * i;
+      pen.strokeStyle = i === selectedGate ? "#d1fa67" : "#75c6f1";
+      pen.lineWidth = i === selectedGate ? 9 : 5;
+      pen.beginPath();
+      pen.arc(250, 250, radius, a + gap, a + turn - gap);
+      pen.stroke();
+      pen.fillStyle = pen.strokeStyle;
+      pen.beginPath();
+      pen.arc(
+        250 + Math.cos(a) * radius,
+        250 + Math.sin(a) * radius,
+        7,
+        0,
+        turn,
+      );
+      pen.fill();
+    });
+  }
+  function rotateGate(e) {
+    const rect = board.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) * 500) / rect.width - 250;
+    const y = ((e.clientY - rect.top) * 500) / rect.height - 250;
+    if (e.type === "pointerdown") {
+      selectedGate = Math.min(
+        5,
+        Math.max(0, Math.round((Math.hypot(x, y) - 83) / 29)),
+      );
+      $("ringNumber").value = selectedGate;
+    }
+    const a = Math.atan2(y, x),
+      step = $("snapGate").checked ? Math.PI / 12 : Math.PI / 180;
+    track = angles().slice();
+    track[selectedGate] = Math.round(a / step) * step;
+    redraw();
+  }
+  board.onpointerdown = (e) => {
+    if (busy) return;
+    board.setPointerCapture(e.pointerId);
+    dragRing = true;
+    rotateGate(e);
+  };
+  board.onpointermove = (e) => {
+    if (dragRing && !busy) rotateGate(e);
+  };
+  board.onlostpointercapture = () => {
+    if (dragRing) {
+      dragRing = false;
+      reset();
+    }
+  };
+  $("ringNumber").onchange = (e) => {
+    selectedGate = Number(e.target.value);
+    redraw();
+  };
+  $("ringAngle").oninput = (e) => {
+    track = angles().slice();
+    track[selectedGate] = (Number(e.target.value) * Math.PI) / 180;
+    redraw();
+  };
+  $("ringAngle").onchange = () => reset();
+  $("clearGates").onclick = () => {
+    track = undefined;
+    reset();
+  };
+  $("trials").onclick = async () => {
+    const token = ++trialToken,
+      base = settings(),
+      n = Number($("runs").value);
+    const wins = Array(Math.min(base.count, 6)).fill(0);
+    let stuck = 0;
+    $("trialResult").replaceChildren();
+    trialRecipes = [];
+    for (let i = 0; i < n; i++) {
+      if (token !== trialToken || busy) return;
+      const recipe = { ...base, seed: (base.seed + i) >>> 0 };
+      const out = K.gateTrial(recipe);
+      if (out.winner === null) stuck++;
+      else wins[out.winner]++;
+      $("trialResult").add(
+        new Option(
+          recipe.seed +
+            " · " +
+            (out.winner === null
+              ? "timeout"
+              : "#" +
+                (out.winner + 1) +
+                " · " +
+                (out.steps / 120).toFixed(2) +
+                "s"),
+          i,
+        ),
+      );
+      trialRecipes.push(recipe);
+      $("odds").textContent =
+        i +
+        1 -
+        stuck +
+        "/" +
+        (i + 1) +
+        " finished · " +
+        stuck +
+        " stuck. Wins by start: " +
+        wins.map((w, l) => "#" + (l + 1) + " " + w).join(", ") +
+        ". Spread: " +
+        (Math.max(...wins) - Math.min(...wins)) +
+        " wins.";
+      await new Promise(requestAnimationFrame);
+    }
+  };
+  $("useSeed").onclick = () => {
+    const recipe = trialRecipes[$("trialResult").selectedIndex];
+    if (recipe && !busy) set(recipe);
+  };
   function settings() {
-    const s = { family };
+    const s = { family, track };
     for (const f of fields) s[f] = isCheck(f) ? $(f).checked : $(f).value;
     return {
       ...K.normalize(s),
@@ -215,6 +357,8 @@
     }
   }
   function reset() {
+    trialToken++;
+    redraw();
     clearTimeout(debounce);
     debounce = null;
     running = false;
@@ -266,6 +410,7 @@
         ? String(s[f])
         : $(f).value;
     s = { ...K.normalize(s), ...extra };
+    track = s.track;
     family = s.family;
     setupVariant(s.variant);
     configure();
@@ -639,7 +784,7 @@
   function lock(value) {
     busy = value;
     for (const e of document.querySelectorAll(
-      ".workshop button,.workshop input,.workshop select,.export-grid select,#record",
+      ".workshop button,.workshop input,.workshop select,.export-grid select,#record,#tracks button,#tracks select,#tracks input,#batchTools button,#batchTools input",
     ))
       e.disabled = value;
     $("cancel").disabled = !value;
@@ -686,7 +831,10 @@
   }
   async function mp4(recipe, seconds) {
     const target = document.createElement("canvas");
-    [target.width, target.height] = dimensions();
+    [target.width, target.height] = dimensions(
+      Number(recipe.quality),
+      recipe.format,
+    );
     const mode = +recipe.sound,
       pcm = mode ? new Float32Array(seconds * 48000) : null;
     let pos = 0,
@@ -756,7 +904,7 @@
   }
   async function compatibility(recipe, seconds) {
     const target = document.createElement("canvas");
-    [target.width, target.height] = dimensions(360);
+    [target.width, target.height] = dimensions(360, recipe.format);
     const fc = target.getContext("2d"),
       s = new K.Simulation(recipe),
       frames = [],
@@ -800,7 +948,10 @@
   function capture(recipe, seconds, mime) {
     return new Promise((resolve, reject) => {
       const target = document.createElement("canvas");
-      [target.width, target.height] = dimensions();
+      [target.width, target.height] = dimensions(
+        Number(recipe.quality),
+        recipe.format,
+      );
       const fc = target.getContext("2d"),
         s = new K.Simulation(recipe),
         fps = 30,
@@ -919,7 +1070,7 @@
     const box = document.createElement("article");
     box.className = "result";
     const u = makeURL(result.blob),
-      name = "kinetic-" + recipe.family + "-" + recipe.seed + "." + result.ext;
+      name = K.replayId(recipe) + "." + result.ext;
     if (result.ext !== "avi") {
       const v = document.createElement("video");
       v.src = u;
@@ -955,6 +1106,8 @@
       K.families[recipe.family][0] +
       " · Seed " +
       recipe.seed +
+      " · Replay " +
+      K.replayId(recipe) +
       (result.ext === "avi"
         ? " · Open with a Motion JPEG compatible player or editor."
         : "");
@@ -962,9 +1115,18 @@
     save.textContent = "Save this recipe";
     save.onclick = () =>
       download(
-        new Blob([JSON.stringify({ version: 1, ...recipe }, null, 2)], {
-          type: "application/json",
-        }),
+        new Blob(
+          [
+            JSON.stringify(
+              { version: 1, ...recipe, replayId: K.replayId(recipe) },
+              null,
+              2,
+            ),
+          ],
+          {
+            type: "application/json",
+          },
+        ),
         "kinetic-" + recipe.family + "-" + recipe.seed + ".json",
       );
     box.append(a, info, save);
@@ -1005,10 +1167,10 @@
     }
     results.prepend(box);
   }
-  $("record").onclick = async () => {
+  async function renderVideo(recipe, mode) {
     if (busy) return;
     clearTimeout(debounce);
-    const recipe = settings();
+
     cancelled = false;
     exportReason = "";
     const before = running;
@@ -1017,7 +1179,6 @@
     $("exportStatus").textContent = "Preparing video…";
     try {
       const seconds = new K.Simulation(recipe).seconds,
-        mode = $("encoder").value,
         mime = support();
       let result;
       if ((mode === "avi" || (mode === "auto" && !mime)) && seconds > 15)
@@ -1038,6 +1199,7 @@
       if (result.ext === "avi")
         $("exportStatus").textContent =
           "AVI ready. Download and open in a compatible video player or editor.";
+      return true;
     } catch (e) {
       $("exportStatus").textContent =
         e.message || "Export failed. Try Compatibility AVI.";
@@ -1049,7 +1211,46 @@
       lock(false);
       reset();
     }
+  }
+  $("record").onclick = () => renderVideo(settings(), $("encoder").value);
+  const queue = [];
+  function showQueue() {
+    $("jobs").replaceChildren();
+    queue.forEach(({ recipe, mode }, index) => {
+      const li = document.createElement("li");
+      li.textContent =
+        K.replayId(recipe) + " · " + recipe.format + " · " + mode + " ";
+      const remove = document.createElement("button");
+      remove.textContent = "Remove";
+      remove.onclick = () => {
+        if (!busy) {
+          queue.splice(index, 1);
+          showQueue();
+        }
+      };
+      li.append(remove);
+      $("jobs").append(li);
+    });
+    $("queueStatus").textContent = queue.length + " of 3 queued";
+  }
+  $("enqueue").onclick = () => {
+    if (!busy && queue.length < 3) {
+      const recipe = settings();
+      if ($("vertical").checked) recipe.format = "9:16";
+      queue.push({ recipe, mode: $("encoder").value });
+      showQueue();
+    }
   };
+  $("batch").onclick = async () => {
+    if (busy) return;
+    while (queue.length) {
+      const job = queue[0];
+      if (!(await renderVideo(job.recipe, job.mode))) break;
+      queue.shift();
+      showQueue();
+    }
+  };
+  showQueue();
   $("seed").value = randomSeed();
   configure();
   filterLibrary();
