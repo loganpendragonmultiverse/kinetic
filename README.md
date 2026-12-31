@@ -2,13 +2,13 @@
 
 Pick a racer before the first gate opens. Can it get through all six rings before the others? Kinetic lets clip makers run short animated challenges, replay a finish and download the video right in a browser.
 
-[Open the studio](https://loganpendragonmultiverse.github.io/kinetic/) · [Download v2.1.0](https://github.com/loganpendragonmultiverse/kinetic/releases/tag/v2.1.0) · [Release notes](CHANGELOG.md)
+[Open the studio](https://loganpendragonmultiverse.github.io/kinetic/) · [Download v2.2.0](https://github.com/loganpendragonmultiverse/kinetic/releases/tag/v2.2.0) · [Release notes](CHANGELOG.md)
 
 ## Design and compare Gate Rush tracks
 
 Open Gate Rush and drag the six openings or adjust the selected gate with the keyboard. A custom layout fixes starting angles across seeds. Restore the seeded track to vary them again. Run 10, 25 or 100 consecutive seeds, compare wins by starting position, and load any result. An unfinished run reached the 8,500-step cap. Unequal win counts in a sample are a starting point for investigation.
 
-Queue up to three recipes with their own encoder and frame settings. The vertical option overrides only the queued copy. Keep this tab visible. Cancellation or failure leaves the unfinished jobs in the queue. Download each completed clip before leaving. Pair it with its exported recipe by the k21 replay ID (engine generation, challenge, seed and settings fingerprint).
+Queue up to three recipes with their own encoder and frame settings. The vertical option overrides only the queued copy. Keep this tab visible. Cancellation or failure leaves the unfinished jobs in the queue. Download each completed clip before leaving. Pair it with its exported recipe by the k22 replay ID (engine generation, challenge, seed and settings fingerprint).
 
 ## Quick start
 

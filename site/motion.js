@@ -789,7 +789,7 @@
     for (let i = 0; i < recipe.length; i++)
       hash = Math.imul(hash ^ recipe.charCodeAt(i), 16777619);
     return (
-      "k21-" + input.family + "-" + input.seed + "-" + (hash >>> 0).toString(36)
+      "k22-" + input.family + "-" + input.seed + "-" + (hash >>> 0).toString(36)
     );
   };
   function makeRound(s, hit) {

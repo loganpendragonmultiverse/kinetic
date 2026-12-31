@@ -96,7 +96,7 @@ async function run() {
     );
     console.log(await page.innerText("#exportStatus"));
     assert.match(await page.innerText("#results"), /AVI|Motion JPEG/i);
-    assert.match(await page.innerText("#results"), /k21-gate-4824-/);
+    assert.match(await page.innerText("#results"), /k22-gate-4824-/);
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();
